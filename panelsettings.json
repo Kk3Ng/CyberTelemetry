@@ -1,0 +1,7 @@
+{
+  "targetDisplayWidth": 800,
+  "targetDisplayHeight": 1280,
+  "enableCodexQuota": false,
+  "weatherCityCode": "101010100",
+  "weatherLocationName": "北京"
+}

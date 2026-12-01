@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+artifacts/
+diagnostic-summary.json
+panel-live.png
+cpu-temperature.json
+*.user
+weather-cache.json

@@ -1,0 +1,164 @@
+<Application x:Class="CyberTelemetry.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <!-- 冰蓝液态玻璃主题 v3：文字均为深色，在浅色玻璃上对比度 ≥ 5.5:1；渐变只用于条、环、图标。 -->
+        <FontFamily x:Key="NumberFont">Bahnschrift, Segoe UI</FontFamily>
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#0B1630" />
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#3F4D68" />
+        <SolidColorBrush x:Key="TertiaryTextBrush" Color="#56637C" />
+        <SolidColorBrush x:Key="TrackBrush" Color="#1A1E3C82" />
+        <SolidColorBrush x:Key="DividerBrush" Color="#1A1E3C78" />
+        <SolidColorBrush x:Key="DownloadBrush" Color="#2F62F0" />
+        <SolidColorBrush x:Key="UploadBrush" Color="#E0408F" />
+        <SolidColorBrush x:Key="WeeklyTextBrush" Color="#2F55E8" />
+        <SolidColorBrush x:Key="SessionTextBrush" Color="#D3337F" />
+        <SolidColorBrush x:Key="WarnTextBrush" Color="#D83A2E" />
+        <SolidColorBrush x:Key="TileBrush" Color="#8CFFFFFF" />
+        <SolidColorBrush x:Key="TileEdgeBrush" Color="#D9FFFFFF" />
+        <!-- 兼容旧键名（设置窗口等仍在使用） -->
+        <SolidColorBrush x:Key="CyanBrush" Color="#2F62F0" />
+        <SolidColorBrush x:Key="MagentaBrush" Color="#E0408F" />
+        <SolidColorBrush x:Key="AmberBrush" Color="#D83A2E" />
+        <SolidColorBrush x:Key="LimeBrush" Color="#0B9F7A" />
+
+        <LinearGradientBrush x:Key="CpuGradient" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2FC6FF" Offset="0" /><GradientStop Color="#3A5BFF" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="CpuBarGradient" StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#3A5BFF" Offset="0" /><GradientStop Color="#2FC6FF" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="ECoreBarGradient" StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#5B63F5" Offset="0" /><GradientStop Color="#B39CFF" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="HotBarGradient" StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#EE3B3B" Offset="0" /><GradientStop Color="#FFA640" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="GpuGradient" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#22E0A1" Offset="0" /><GradientStop Color="#0B9FC4" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="GpuTempGradient" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#22E0A1" Offset="0" /><GradientStop Color="#FFB547" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="RamGradient" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#D08BFF" Offset="0" /><GradientStop Color="#7B3BEB" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="NetGradient" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#2F62F0" Offset="0" /><GradientStop Color="#E0408F" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="ProcGradient" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#FFB547" Offset="0" /><GradientStop Color="#FF4F8B" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="SysGradient" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#FF6B8B" Offset="0" /><GradientStop Color="#FFB547" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="DiskGradient" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#4FB2FF" Offset="0" /><GradientStop Color="#7F63FF" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="WarnGradient" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#FFA640" Offset="0" /><GradientStop Color="#EE3B3B" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="QuotaGradient" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#3A7BFF" Offset="0" /><GradientStop Color="#FF5FA8" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="WeeklyGradient" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2FC6FF" Offset="0" /><GradientStop Color="#3A5BFF" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="SessionGradient" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFAE52" Offset="0" /><GradientStop Color="#F0408F" Offset="1" /></LinearGradientBrush>
+        <LinearGradientBrush x:Key="RainbowGradient" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#4FA8FF" Offset="0" /><GradientStop Color="#8F7CFF" Offset="0.4" />
+            <GradientStop Color="#E464B8" Offset="0.72" /><GradientStop Color="#FFAE52" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="PanelBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#EEF6FF" Offset="0" /><GradientStop Color="#E2EEFC" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- 液态玻璃：全部为静态冻结画刷，阴影层单独位图缓存，无实时模糊、无动画。 -->
+        <LinearGradientBrush x:Key="GlassFill" StartPoint="0,0" EndPoint="0.8,1">
+            <GradientStop Color="#B8FFFFFF" Offset="0" /><GradientStop Color="#80FFFFFF" Offset="0.55" /><GradientStop Color="#94FFFFFF" Offset="1" />
+        </LinearGradientBrush>
+        <RadialGradientBrush x:Key="GlassSheen" Center="0.08,0" GradientOrigin="0.08,0" RadiusX="1.3" RadiusY="0.7">
+            <GradientStop Color="#B3FFFFFF" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="0.46" />
+        </RadialGradientBrush>
+        <LinearGradientBrush x:Key="GlassDepth" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#00466EC8" Offset="0.72" /><GradientStop Color="#1C466EC8" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="GlassRim" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FFFFFFFF" Offset="0" /><GradientStop Color="#40FFFFFF" Offset="0.4" />
+            <GradientStop Color="#66A0BEFF" Offset="0.72" /><GradientStop Color="#D0FFFFFF" Offset="1" />
+        </LinearGradientBrush>
+
+        <Style x:Key="GlassCard" TargetType="ContentControl">
+            <Setter Property="Padding" Value="18,14,18,14" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Grid>
+                            <Border Background="#24FFFFFF" CornerRadius="24" Margin="2,4,2,0" IsHitTestVisible="False">
+                                <Border.CacheMode><BitmapCache SnapsToDevicePixels="True" /></Border.CacheMode>
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#28509F" BlurRadius="30" ShadowDepth="10" Direction="270" Opacity="0.20" RenderingBias="Performance" />
+                                </Border.Effect>
+                            </Border>
+                            <Grid IsHitTestVisible="False">
+                                <Grid.CacheMode><BitmapCache SnapsToDevicePixels="True" /></Grid.CacheMode>
+                                <Border Background="{StaticResource GlassFill}" CornerRadius="24" />
+                                <Border Background="{StaticResource GlassSheen}" CornerRadius="24" />
+                                <Border Background="{StaticResource GlassDepth}" CornerRadius="24" />
+                                <Border BorderBrush="{StaticResource GlassRim}" BorderThickness="1.3" CornerRadius="24" />
+                                <Border BorderBrush="#40FFFFFF" BorderThickness="1" CornerRadius="22.5" Margin="1.5" />
+                            </Grid>
+                            <Border Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="SectionTag" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TertiaryTextBrush}" />
+            <Setter Property="FontFamily" Value="{StaticResource NumberFont}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="8,2,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="SectionIcon" TargetType="Border">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="Height" Value="10" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Margin" Value="0,0,9,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="MetricLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+            <Setter Property="FontSize" Value="12.5" />
+        </Style>
+        <Style x:Key="MetricValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="FontFamily" Value="{StaticResource NumberFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="Chip" TargetType="Border">
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="11,3,11,3" />
+            <Setter Property="Background" Value="#A6FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E6FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+        </Style>
+        <Style x:Key="InnerTile" TargetType="Border">
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Background" Value="{StaticResource TileBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource TileEdgeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style x:Key="PanelButton" TargetType="Button">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="Background" Value="#CCFFFFFF" />
+            <Setter Property="BorderBrush" Value="#E6FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonChrome" CornerRadius="11" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonChrome" Property="Opacity" Value="0.8" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonChrome" Property="Opacity" Value="0.4" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Application.Resources>
+</Application>

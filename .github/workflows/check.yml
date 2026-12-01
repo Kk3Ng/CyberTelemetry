@@ -1,0 +1,19 @@
+name: Build and render
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+      - run: dotnet build -c Release
+      - run: dotnet run -c Release --no-build -- --render-test artifacts/preview
+      - name: Verify render
+        run: |
+          if (-not (Test-Path artifacts/preview/native-seven-disks.png)) {
+            throw "Dashboard preview was not generated."
+          }

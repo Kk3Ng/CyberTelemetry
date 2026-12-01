@@ -1,0 +1,367 @@
+<Window x:Class="CyberTelemetry.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:CyberTelemetry.Controls"
+        Title="CyberTelemetry" Width="800" Height="1280"
+        WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        Background="#DCEBFC" FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI"
+        Foreground="{StaticResource PrimaryTextBrush}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="Grayscale"
+        Loaded="Window_Loaded" Closed="Window_Closed" SourceInitialized="Window_SourceInitialized">
+    <Viewbox Stretch="Fill" StretchDirection="Both">
+        <Grid x:Name="DashboardCanvas" Width="800" Height="1280">
+            <!-- 冰蓝背景：静态渐变 + 柔光斑，整体位图缓存，运行时不重绘 -->
+            <Canvas x:Name="BackgroundLayer" ClipToBounds="True" IsHitTestVisible="False">
+                <Canvas.CacheMode><BitmapCache /></Canvas.CacheMode>
+                <Rectangle Width="800" Height="1280">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0.35,0" EndPoint="0.65,1">
+                            <GradientStop Color="#E4F3FF" Offset="0" /><GradientStop Color="#D7EAFD" Offset="0.45" /><GradientStop Color="#DCE6FF" Offset="1" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Ellipse Canvas.Left="-230" Canvas.Top="-190" Width="680" Height="600">
+                    <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#D99DE2FF" Offset="0" /><GradientStop Color="#5A9DE2FF" Offset="0.5" /><GradientStop Color="#009DE2FF" Offset="1" /></RadialGradientBrush></Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Canvas.Left="430" Canvas.Top="190" Width="640" Height="680">
+                    <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#C0B3BFFF" Offset="0" /><GradientStop Color="#50B3BFFF" Offset="0.5" /><GradientStop Color="#00B3BFFF" Offset="1" /></RadialGradientBrush></Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Canvas.Left="-230" Canvas.Top="540" Width="600" Height="580">
+                    <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#CCC0F0E2" Offset="0" /><GradientStop Color="#55C0F0E2" Offset="0.5" /><GradientStop Color="#00C0F0E2" Offset="1" /></RadialGradientBrush></Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Canvas.Left="420" Canvas.Top="770" Width="620" Height="560">
+                    <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#A6F4C4E6" Offset="0" /><GradientStop Color="#40F4C4E6" Offset="0.5" /><GradientStop Color="#00F4C4E6" Offset="1" /></RadialGradientBrush></Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Canvas.Left="70" Canvas.Top="970" Width="640" Height="520">
+                    <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#CCB8D4FF" Offset="0" /><GradientStop Color="#50B8D4FF" Offset="0.5" /><GradientStop Color="#00B8D4FF" Offset="1" /></RadialGradientBrush></Ellipse.Fill>
+                </Ellipse>
+            </Canvas>
+
+            <Grid x:Name="ContentGrid" Margin="22,20,22,20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="128" /><RowDefinition Height="12" />
+                    <RowDefinition x:Name="CpuRow" Height="196" /><RowDefinition Height="12" />
+                    <RowDefinition x:Name="TrioRow" Height="174" /><RowDefinition Height="12" />
+                    <RowDefinition x:Name="StatusRow" Height="190" /><RowDefinition Height="12" />
+                    <RowDefinition x:Name="StorageRow" Height="150" /><RowDefinition Height="12" />
+                    <RowDefinition Height="164" /><RowDefinition Height="12" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- ============ 时钟 + 日期天气 ============ -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="244" /></Grid.ColumnDefinitions>
+                    <controls:SevenSegmentClock x:Name="MainClock" Height="116" Margin="4,0,14,0" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" BorderBrush="#241E3C78" BorderThickness="1.5,0,0,0" Padding="22,0,0,0" Height="104" VerticalAlignment="Center">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <TextBlock x:Name="DateText" FontSize="22" FontWeight="Bold">
+                                <Run x:Name="DateRun" Text="—" /><Run x:Name="WeekRun" Text="" FontWeight="Medium" Foreground="{StaticResource SecondaryTextBrush}" />
+                            </TextBlock>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <controls:WeatherIcon x:Name="WeatherIconView" Width="36" Height="36" Margin="0,0,10,0" />
+                                <TextBlock x:Name="WeatherTemperatureText" Text="—°" FontSize="40" Style="{StaticResource MetricValue}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="WeatherConditionText" Text="读取中" FontSize="18" FontWeight="Medium" Foreground="{StaticResource SecondaryTextBrush}"
+                                           Margin="10,8,0,0" VerticalAlignment="Center" MaxWidth="84" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <TextBlock x:Name="WeatherDetailsText" Grid.Row="2" FontSize="14" Foreground="{StaticResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ============ CPU ============ -->
+                <ContentControl Grid.Row="2" Style="{StaticResource GlassCard}">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <DockPanel>
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                <Border x:Name="CpuTemperatureChip" Style="{StaticResource Chip}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="封装温度" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="CpuTemperatureText" Text="—" FontSize="15" Style="{StaticResource MetricValue}" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Style="{StaticResource SectionIcon}" Background="{StaticResource CpuGradient}" />
+                                <TextBlock Text="处理器" Style="{StaticResource SectionLabel}" />
+                                <TextBlock Text="CPU" Style="{StaticResource SectionTag}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="140" /><ColumnDefinition Width="22" /><ColumnDefinition Width="1" /><ColumnDefinition Width="22" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Grid Width="136" Height="136" VerticalAlignment="Center">
+                                <controls:ArcGauge x:Name="CpuGauge" StrokeThickness="12" Accent="{StaticResource CpuGradient}" Track="{StaticResource TrackBrush}" />
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock x:Name="CpuValueText" Text="—" FontSize="44" Style="{StaticResource MetricValue}" />
+                                        <TextBlock Text="%" FontSize="20" Style="{StaticResource MetricValue}" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Bottom" Margin="2,0,0,7" />
+                                    </StackPanel>
+                                    <TextBlock Text="总负载" FontSize="13" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Center" Margin="0,1,0,0" />
+                                </StackPanel>
+                            </Grid>
+                            <Rectangle Grid.Column="2" Fill="{StaticResource DividerBrush}" Margin="0,14,0,14" />
+                            <Grid Grid.Column="4" VerticalAlignment="Center">
+                                <Grid.RowDefinitions><RowDefinition Height="22" /><RowDefinition Height="50" /><RowDefinition Height="13" /><RowDefinition Height="22" /><RowDefinition Height="36" /></Grid.RowDefinitions>
+                                <TextBlock VerticalAlignment="Top" ToolTip="采样区间内，本组核心活动频率估算的最高值">
+                                    <Run x:Name="PCoreLabelRun" Text="P 核" FontSize="14" FontWeight="Bold" /><Run x:Name="PCoreDetailRun" Text="" FontSize="12.5" Foreground="{StaticResource TertiaryTextBrush}" />
+                                    <Run x:Name="PCoreFrequencyRun" Text="  ·  —" FontSize="14" FontWeight="SemiBold" />
+                                </TextBlock>
+                                <UniformGrid x:Name="PCoreGrid" Grid.Row="1" Rows="1" Margin="0,0,-6,0" />
+                                <TextBlock Grid.Row="3" VerticalAlignment="Top" ToolTip="采样区间内，本组核心活动频率估算的最高值">
+                                    <Run x:Name="ECoreLabelRun" Text="E 核" FontSize="14" FontWeight="Bold" /><Run x:Name="ECoreDetailRun" Text="" FontSize="12.5" Foreground="{StaticResource TertiaryTextBrush}" />
+                                    <Run x:Name="ECoreFrequencyRun" Text="  ·  —" FontSize="14" FontWeight="SemiBold" />
+                                </TextBlock>
+                                <UniformGrid x:Name="ECoreGrid" Grid.Row="4" Rows="1" Margin="0,0,-6,0" />
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </ContentControl>
+
+                <!-- ============ 显卡 / 内存 / 网络 ============ -->
+                <Grid Grid.Row="4">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="1.16*" /></Grid.ColumnDefinitions>
+                    <ContentControl Style="{StaticResource GlassCard}" Padding="16,14,16,14">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource SectionIcon}" Background="{StaticResource GpuGradient}" />
+                                <TextBlock Text="显卡" Style="{StaticResource SectionLabel}" />
+                                <TextBlock Text="GPU" Style="{StaticResource SectionTag}" />
+                            </StackPanel>
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="13" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Grid Width="82" Height="82" VerticalAlignment="Center">
+                                    <controls:ArcGauge x:Name="GpuGauge" StrokeThickness="9" Accent="{StaticResource GpuGradient}" Track="{StaticResource TrackBrush}" />
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <TextBlock x:Name="GpuValueText" Text="—" FontSize="25" Style="{StaticResource MetricValue}" />
+                                            <TextBlock Text="%" FontSize="13" Style="{StaticResource MetricValue}" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Bottom" Margin="1,0,0,4" />
+                                        </StackPanel>
+                                        <TextBlock Text="占用" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <DockPanel>
+                                        <TextBlock Text="显存" Style="{StaticResource MetricLabel}" VerticalAlignment="Bottom" Margin="0,0,0,1" />
+                                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                            <Run x:Name="VramValueRun" Text="—" FontSize="17" FontFamily="{StaticResource NumberFont}" FontWeight="SemiBold" /><Run x:Name="VramCapacityRun" Text="" FontSize="12" FontFamily="{StaticResource NumberFont}" Foreground="{StaticResource SecondaryTextBrush}" />
+                                        </TextBlock>
+                                    </DockPanel>
+                                    <controls:GradientBar x:Name="VramBar" Fill="{StaticResource GpuGradient}" Margin="0,5,0,0" />
+                                    <DockPanel Margin="0,12,0,0">
+                                        <TextBlock Text="温度" Style="{StaticResource MetricLabel}" VerticalAlignment="Bottom" Margin="0,0,0,1" />
+                                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                            <Run x:Name="GpuTemperatureRun" Text="—" FontSize="17" FontFamily="{StaticResource NumberFont}" FontWeight="SemiBold" /><Run Text="°C" FontSize="12" FontFamily="{StaticResource NumberFont}" Foreground="{StaticResource SecondaryTextBrush}" />
+                                        </TextBlock>
+                                    </DockPanel>
+                                    <controls:GradientBar x:Name="GpuTemperatureBar" Fill="{StaticResource GpuTempGradient}" Margin="0,5,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </ContentControl>
+                    <ContentControl Grid.Column="2" Style="{StaticResource GlassCard}" Padding="16,14,16,14">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource SectionIcon}" Background="{StaticResource RamGradient}" />
+                                <TextBlock Text="内存" Style="{StaticResource SectionLabel}" />
+                                <TextBlock Text="RAM" Style="{StaticResource SectionTag}" />
+                            </StackPanel>
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="82" /><ColumnDefinition Width="13" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Grid Width="82" Height="82" VerticalAlignment="Center">
+                                    <controls:ArcGauge x:Name="MemoryGauge" StrokeThickness="9" Accent="{StaticResource RamGradient}" Track="{StaticResource TrackBrush}" />
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <TextBlock x:Name="MemoryValueText" Text="—" FontSize="25" Style="{StaticResource MetricValue}" />
+                                            <TextBlock Text="%" FontSize="13" Style="{StaticResource MetricValue}" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Bottom" Margin="1,0,0,4" />
+                                        </StackPanel>
+                                        <TextBlock Text="已用" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <TextBlock Text="已用" Style="{StaticResource MetricLabel}" />
+                                    <TextBlock x:Name="MemoryUsedText" Text="—" FontSize="22" Style="{StaticResource MetricValue}" FontWeight="Bold" Margin="0,2,0,0" />
+                                    <TextBlock x:Name="MemoryTotalText" Text="" FontSize="12.5" FontFamily="{StaticResource NumberFont}" Foreground="{StaticResource SecondaryTextBrush}" />
+                                    <TextBlock x:Name="MemoryAvailableText" Text="" FontSize="12.5" Foreground="{StaticResource TertiaryTextBrush}" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </ContentControl>
+                    <ContentControl Grid.Column="4" Style="{StaticResource GlassCard}" Padding="16,14,16,12">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource SectionIcon}" Background="{StaticResource NetGradient}" />
+                                <TextBlock Text="网络" Style="{StaticResource SectionLabel}" />
+                                <TextBlock Text="60 S" Style="{StaticResource SectionTag}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,7,0,0">
+                                <TextBlock Text="↓" FontSize="15" FontWeight="Bold" Foreground="{StaticResource DownloadBrush}" VerticalAlignment="Bottom" Margin="0,0,3,2" />
+                                <TextBlock x:Name="DownloadValueText" Text="—" FontSize="20" Style="{StaticResource MetricValue}" FontWeight="Bold" Foreground="{StaticResource DownloadBrush}" VerticalAlignment="Bottom" />
+                                <TextBlock x:Name="DownloadUnitText" Text="" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Bottom" Margin="3,0,0,3" />
+                                <TextBlock Text="↑" FontSize="15" FontWeight="Bold" Foreground="{StaticResource UploadBrush}" VerticalAlignment="Bottom" Margin="14,0,3,2" />
+                                <TextBlock x:Name="UploadValueText" Text="—" FontSize="20" Style="{StaticResource MetricValue}" FontWeight="Bold" Foreground="{StaticResource UploadBrush}" VerticalAlignment="Bottom" />
+                                <TextBlock x:Name="UploadUnitText" Text="" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Bottom" Margin="3,0,0,3" />
+                            </StackPanel>
+                            <Grid Grid.Row="2" Margin="0,5,0,0">
+                                <controls:NetworkTrendControl x:Name="NetworkTrend" DownloadBrush="{StaticResource DownloadBrush}" UploadBrush="{StaticResource UploadBrush}" />
+                                <TextBlock x:Name="DownloadScaleText" FontSize="12" FontFamily="{StaticResource NumberFont}" FontWeight="Medium" Foreground="{StaticResource DownloadBrush}" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                                <TextBlock x:Name="UploadScaleText" FontSize="12" FontFamily="{StaticResource NumberFont}" FontWeight="Medium" Foreground="{StaticResource UploadBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                                <TextBlock Text="−60s" FontSize="12" FontFamily="{StaticResource NumberFont}" Foreground="{StaticResource TertiaryTextBrush}" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+                                <TextBlock Text="−30s" FontSize="12" FontFamily="{StaticResource NumberFont}" Foreground="{StaticResource TertiaryTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
+                                <TextBlock Text="现在" FontSize="12" Foreground="{StaticResource TertiaryTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                            </Grid>
+                        </Grid>
+                    </ContentControl>
+                </Grid>
+
+                <!-- ============ 进程 / 系统 ============ -->
+                <Grid Grid.Row="6">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.42*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <ContentControl Style="{StaticResource GlassCard}">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <DockPanel>
+                                <TextBlock x:Name="ProcessHeaderText" DockPanel.Dock="Right" Text="按 GPU 占用排序 · 右列内存" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Style="{StaticResource SectionIcon}" Background="{StaticResource ProcGradient}" />
+                                    <TextBlock Text="进程" Style="{StaticResource SectionLabel}" />
+                                    <TextBlock Text="TOP 5" Style="{StaticResource SectionTag}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <StackPanel x:Name="ProcessList" Grid.Row="1" Margin="0,10,0,0" VerticalAlignment="Top" />
+                        </Grid>
+                    </ContentControl>
+                    <ContentControl Grid.Column="2" Style="{StaticResource GlassCard}">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource SectionIcon}" Background="{StaticResource SysGradient}" />
+                                <TextBlock Text="系统" Style="{StaticResource SectionLabel}" />
+                                <TextBlock Text="STATUS" Style="{StaticResource SectionTag}" />
+                            </StackPanel>
+                            <UniformGrid Grid.Row="1" Rows="2" Columns="2" Margin="-5,7,-5,-5">
+                                <Border Style="{StaticResource InnerTile}" Margin="5" Padding="12,6">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal"><Ellipse Width="7" Height="7" Fill="#3A5BFF" Margin="0,1,6,0" /><TextBlock Text="运行时间" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" /></StackPanel>
+                                        <TextBlock x:Name="UptimeText" Text="—" FontSize="20" Style="{StaticResource MetricValue}" FontWeight="Bold" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="PingTile" Style="{StaticResource InnerTile}" Margin="5" Padding="12,6">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal"><Ellipse Width="7" Height="7" Fill="#22C58F" Margin="0,1,6,0" /><TextBlock Text="网络延迟" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" /></StackPanel>
+                                        <TextBlock x:Name="PingText" Text="—" FontSize="20" Style="{StaticResource MetricValue}" FontWeight="Bold" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource InnerTile}" Margin="5" Padding="12,6" ToolTip="所有物理磁盘合计（PhysicalDisk _Total）">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal"><Ellipse Width="7" Height="7" Fill="#7F63FF" Margin="0,1,6,0" /><TextBlock Text="磁盘读 / 写" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" /></StackPanel>
+                                        <TextBlock x:Name="DiskIoText" Text="—" FontSize="20" Style="{StaticResource MetricValue}" FontWeight="Bold" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource InnerTile}" Margin="5" Padding="12,6" ToolTip="nvidia-smi power.draw，每 3 秒更新">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal"><Ellipse Width="7" Height="7" Fill="#FF8A3D" Margin="0,1,6,0" /><TextBlock Text="显卡功耗" FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" /></StackPanel>
+                                        <TextBlock x:Name="GpuPowerText" Text="—" FontSize="20" Style="{StaticResource MetricValue}" FontWeight="Bold" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+                        </Grid>
+                    </ContentControl>
+                </Grid>
+
+                <!-- ============ 存储 ============ -->
+                <ContentControl Grid.Row="8" Style="{StaticResource GlassCard}">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <DockPanel>
+                            <TextBlock x:Name="StorageSummaryText" DockPanel.Dock="Right" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource SectionIcon}" Background="{StaticResource DiskGradient}" />
+                                <TextBlock Text="存储" Style="{StaticResource SectionLabel}" />
+                                <TextBlock Text="VOLUMES" Style="{StaticResource SectionTag}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid x:Name="DiskGrid" Grid.Row="1" Margin="0,11,0,0" />
+                    </Grid>
+                </ContentControl>
+
+                <!-- ============ AI 额度 ============ -->
+                <ContentControl Grid.Row="10" Style="{StaticResource GlassCard}">
+                    <Grid Background="Transparent">
+                        <Grid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="额度来源设置" Click="QuotaSettings_Click" />
+                            </ContextMenu>
+                        </Grid.ContextMenu>
+                        <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <DockPanel>
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                                <StackPanel x:Name="QuotaPager" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,12,0">
+                                    <Button Content="‹" Style="{StaticResource PanelButton}" Click="QuotaPrevious_Click" Padding="8,0" />
+                                    <TextBlock x:Name="QuotaPageText" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="6,0" VerticalAlignment="Center" />
+                                    <Button Content="›" Style="{StaticResource PanelButton}" Click="QuotaNext_Click" Padding="8,0" />
+                                </StackPanel>
+                                <Ellipse Width="10" Height="10" Stroke="#3A6BFF" StrokeThickness="2.5" VerticalAlignment="Center" />
+                                <TextBlock Text="外圈 · 周" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="5,0,12,0" VerticalAlignment="Center" />
+                                <Ellipse Width="10" Height="10" Stroke="#F0508F" StrokeThickness="2.5" VerticalAlignment="Center" />
+                                <TextBlock Text="内圈 · 5h" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource SectionIcon}" Background="{StaticResource QuotaGradient}" />
+                                <TextBlock Text="AI 额度" Style="{StaticResource SectionLabel}" />
+                                <TextBlock Text="REMAINING" Style="{StaticResource SectionTag}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid x:Name="QuotaProvidersGrid" Grid.Row="1" Margin="0,6,0,0" />
+                    </Grid>
+                </ContentControl>
+
+                <!-- ============ 媒体 ============ -->
+                <ContentControl Grid.Row="12" Style="{StaticResource GlassCard}" Padding="0">
+                    <Grid x:Name="MediaCard" SizeChanged="MediaCard_SizeChanged">
+                        <Image x:Name="AmbientImage" Width="400" Height="400" Margin="-70,-90,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                               Stretch="Fill" Opacity="0.34" RenderOptions.BitmapScalingMode="Linear" IsHitTestVisible="False" ClipToBounds="True">
+                            <Image.OpacityMask>
+                                <RadialGradientBrush><GradientStop Color="#FF000000" Offset="0.2" /><GradientStop Color="#00000000" Offset="1" /></RadialGradientBrush>
+                            </Image.OpacityMask>
+                        </Image>
+                        <Grid x:Name="MediaContentGrid" Margin="18,0,20,0" SizeChanged="MediaContent_SizeChanged">
+                            <Grid.ColumnDefinitions><ColumnDefinition x:Name="ArtworkColumn" Width="124" /><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Grid VerticalAlignment="Center">
+                                <Border x:Name="AlbumShadow" Width="124" Height="124" CornerRadius="18" Background="#33FFFFFF">
+                                    <Border.CacheMode><BitmapCache /></Border.CacheMode>
+                                    <Border.Effect><DropShadowEffect Color="#26428C" BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.28" RenderingBias="Performance" /></Border.Effect>
+                                </Border>
+                                <Border x:Name="AlbumArtFrame" Width="124" Height="124" CornerRadius="18" Background="#99FFFFFF" BorderBrush="#66FFFFFF" BorderThickness="1">
+                                    <Grid>
+                                        <TextBlock x:Name="AlbumArtPlaceholder" Text="♬" FontSize="40" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Image x:Name="AlbumArtImage" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                            <Grid Grid.Column="2" VerticalAlignment="Center">
+                                <Grid.RowDefinitions><RowDefinition x:Name="MediaTitleRow" Height="40" /><RowDefinition x:Name="MediaSubtitleRow" Height="24" /><RowDefinition Height="26" /><RowDefinition Height="20" /></Grid.RowDefinitions>
+                                <TextBlock x:Name="TrackTitleText" Text="暂无播放" FontSize="28" FontWeight="Bold" Foreground="{StaticResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis" LineStackingStrategy="BlockLineHeight" VerticalAlignment="Center" />
+                                <TextBlock x:Name="MediaSubtitleText" Grid.Row="1" FontSize="15" Foreground="{StaticResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <Grid x:Name="MusicProgressHost" Grid.Row="2" VerticalAlignment="Center">
+                                    <controls:GradientBar x:Name="MusicProgress" Fill="{StaticResource RainbowGradient}" />
+                                    <Ellipse x:Name="MusicThumb" Width="14" Height="14" Fill="White" Stroke="#40284A8C" StrokeThickness="1" HorizontalAlignment="Left" Margin="-7,0,0,0" />
+                                </Grid>
+                                <StackPanel Grid.Row="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="PlayStateIcon" Text="❚❚" FontFamily="Segoe UI Symbol" FontSize="10" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                    <TextBlock x:Name="MusicSourceText" FontSize="13" Foreground="{StaticResource SecondaryTextBrush}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock x:Name="MusicPositionText" Grid.Row="3" FontSize="13.5" Style="{StaticResource MetricValue}" Foreground="{StaticResource SecondaryTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </ContentControl>
+            </Grid>
+        </Grid>
+    </Viewbox>
+</Window>
