@@ -1,6 +1,8 @@
 # CyberTelemetry
 
-A Windows secondary-monitor dashboard built with C# and WPF. Its native 800 × 1280 portrait layout combines CPU and memory utilization, disk capacity, network history, active processes, a clock and the current Windows media session. GPU metrics depend on the available driver and sensor readings.
+🎧 游戏打到一半，耳边这首歌叫什么来着？瞄一眼旁边的小竖屏就知道了。再往上看，网速曲线刚爬了个小山坡，磁盘还剩多少空间、哪个进程正忙，也都看得清。CyberTelemetry 用 C# 和 WPF 把这些消息排进一块 800 × 1280 的 Windows 副屏。
+
+Keep your game on the main screen. A glance to the side tells you what’s playing, which disk is filling up and whether that download has picked up speed. CyberTelemetry is a C# and WPF dashboard for an 800 × 1280 portrait monitor on Windows. It also shows CPU and memory use, active processes and a clock. GPU readings depend on your driver and sensors.
 
 ![Dashboard rendered with synthetic sample data](docs/preview.png)
 
