@@ -6,6 +6,15 @@ Keep your game on the main screen. A glance to the side tells you what’s playi
 
 ![Dashboard rendered with synthetic sample data](docs/preview.png)
 
+## 为什么单独做一块副屏？
+
+打一场游戏、渲染一段视频，或者给 NAS 传一批照片时，你可能只想知道「还在传吗？」切出去看任务管理器，再切去播放器找歌名，回来的时候已经忘了刚才盯着哪儿。桌边那块窄窄的竖屏反倒一直空着。CyberTelemetry 把这些只值得瞄一眼的信息放到那里。
+
+- **看一分钟的变化。** 网速曲线保留最近的采样，眼睛扫过去就能分清刚才是短暂的峰值，还是下载一直有速度。旁边的 CPU、内存和进程排行，方便你决定要不要打开更详细的诊断工具。
+- **给一小块屏幕排好座位。** 时钟、磁盘余量和当前媒体共用竖向布局。播放信息来自 Windows 媒体会话。拔掉配置好的副屏时，面板会隐藏，重新接上后再显示。没有副屏也能用下方的渲染命令预览这套布局。
+
+**Why build it?** A transfer graph is useful during a game or a render, but opening a monitoring window covers the thing you’re trying to watch. This WPF panel puts the recent network trend, busy processes and remaining disk space on a dedicated portrait display. It also reads the current Windows media session, so the song title is already there when you wonder what’s playing. The synthetic preview shows how the same layout handles multiple drives before you plug in a display.
+
 ## Run
 
 Install the .NET 9 SDK with Windows desktop support. From a Windows PowerShell:
